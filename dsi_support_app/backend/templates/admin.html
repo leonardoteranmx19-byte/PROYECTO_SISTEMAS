@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Servicio DSI — Panel Administrativo</title>
+    <meta name="description" content="Panel de control administrativo para técnicos DSI Regional. Gestión de tickets, estadísticas y reportes.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#3b82f6',
+                            highlight: '#60a5fa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/static/js/support_templates.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background-color: #0f172a; color: #e2e8f0; }
+        .glass { background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(12px); }
+        select option { background: #1e293b; color: #e2e8f0; }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .kpi-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        /* Category color indicators */
+        .cat-cert { border-left: 3px solid #3b82f6; }
+        .cat-veridium { border-left: 3px solid #8b5cf6; }
+        .cat-diag { border-left: 3px solid #ef4444; }
+        .cat-accesos { border-left: 3px solid #f59e0b; }
+        .cat-conectividad { border-left: 3px solid #06b6d4; }
+        .cat-seguridad { border-left: 3px solid #dc2626; }
+        .cat-hardware { border-left: 3px solid #f97316; }
+        .cat-otros { border-left: 3px solid #64748b; }
+        .scrollbar-thin::-webkit-scrollbar { width: 4px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row h-screen overflow-hidden">
+
+    <!-- Mobile Header Navigation -->
+    <header class="flex md:hidden bg-brand-card border-b border-slate-700/50 items-center justify-between px-4 py-3 flex-shrink-0 z-20">
+        <h1 class="text-base font-bold text-white tracking-wide">
+            <span class="text-brand-accent">Portal</span> DSI
+        </h1>
+        <div class="flex items-center space-x-2">
+            <button id="mobile-nav-dashboard" onclick="switchTab('dashboard')" 
+                class="mobile-tab-btn flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-accent/10 text-brand-highlight">
+                Dashboard
+            </button>
+            <button id="mobile-nav-preregister" onclick="switchTab('preregister')" 
+                class="mobile-tab-btn flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200">
+                Prerregistro
+            </button>
+            <button id="mobile-nav-tecnicos" onclick="switchTab('tecnicos')" 
+                class="mobile-tab-btn flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200">
+                Técnicos
+            </button>
+            <a href="/logout" class="text-xs text-red-400 hover:text-red-300 font-semibold px-2 py-1.5 flex items-center">
+                Salir
+            </a>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="hidden md:flex w-64 bg-brand-card flex-col border-r border-slate-700/50 flex-shrink-0">
+        <div class="h-16 flex items-center px-6 border-b border-slate-700/50">
+            <h1 class="text-xl font-bold text-white tracking-wide">
+                <span class="text-brand-accent">Portal</span> DSI
+            </h1>
+        </div>
+        
+        <nav class="flex-1 py-4 px-3 space-y-1">
+            <button id="nav-dashboard" onclick="switchTab('dashboard')" 
+                class="tab-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                Dashboard
+            </button>
+            <button id="nav-preregister" onclick="switchTab('preregister')"
+                class="tab-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                Vista Prerregistro
+            </button>
+            <button id="nav-tecnicos" onclick="switchTab('tecnicos')" 
+                class="tab-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                Técnicos
+            </button>
+            <a href="/logout" 
+                class="w-full flex items-center px-3 py-2.5 rounded-lg transition-colors text-red-400 hover:bg-red-500/10">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                Cerrar Sesión
+            </a>
+        </nav>
+
+        <div class="px-4 py-4 border-t border-slate-700/50">
+            <a href="/" target="_blank" class="flex items-center text-xs text-slate-500 hover:text-blue-400 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                Abrir Portal Usuario
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto relative">
+        <!-- Header -->
+        <header class="min-h-16 py-3 sm:py-0 glass flex flex-col sm:flex-row items-center justify-between px-6 sm:px-8 border-b border-slate-700/50 sticky top-0 z-10 gap-3 sm:gap-0">
+            <h2 id="header-title" class="text-lg font-semibold text-white">Panel de Control DSI</h2>
+            <div class="flex items-center gap-3">
+                <select id="filter-date" onchange="applyFilters()" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 text-slate-300">
+                    <option value="all">Todo el Historial</option>
+                    <option value="today">Hoy</option>
+                    <option value="week">Semana Actual</option>
+                    <option value="month">Mes Actual</option>
+                </select>
+                <button onclick="exportExcel()" id="btn-export"
+                    class="flex items-center px-4 py-2 bg-emerald-600/20 border border-emerald-600/30 text-emerald-400 text-sm rounded-lg hover:bg-emerald-600/30 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    Exportar Excel
+                </button>
+            </div>
+        </header>
+
+        <div class="p-6">
+            <!-- DASHBOARD VIEW -->
+            <div id="view-dashboard" class="space-y-6">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="kpi-card bg-brand-card rounded-xl border border-slate-700/50 p-4">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-medium">Tickets Hoy</p>
+                        <p id="kpi-today" class="text-3xl font-extrabold text-white mt-1">0</p>
+                    </div>
+                    <div class="kpi-card bg-brand-card rounded-xl border border-slate-700/50 p-4">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-medium">Pendientes</p>
+                        <p id="kpi-pending" class="text-3xl font-extrabold text-yellow-400 mt-1">0</p>
+                    </div>
+                    <div class="kpi-card bg-brand-card rounded-xl border border-slate-700/50 p-4">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-medium">Terminados Hoy</p>
+                        <p id="kpi-done" class="text-3xl font-extrabold text-emerald-400 mt-1">0</p>
+                    </div>
+                    <div class="kpi-card bg-brand-card rounded-xl border border-slate-700/50 p-4">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-medium">Motivo Más Frecuente</p>
+                        <p id="kpi-top" class="text-sm font-bold text-blue-400 mt-2 leading-tight">—</p>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="search-input" 
+                        class="w-full bg-brand-card border border-slate-700/50 rounded-xl pl-12 pr-4 py-3 text-white placeholder-slate-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 focus:outline-none transition-all"
+                        placeholder="Buscar por NE, nombre o categoría..."
+                        oninput="applyFilters()" />
+                </div>
+
+                <!-- Collapsible Ticket Sections -->
+                <div class="space-y-3">
+                    <!-- Pendientes -->
+                    <div class="bg-brand-card/40 rounded-xl border border-slate-700/50 overflow-hidden">
+                        <button onclick="toggleSection('pendiente')" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-slate-700/20 transition-colors">
+                            <div class="flex items-center">
+                                <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 mr-3"></span>
+                                <span class="font-semibold text-slate-200 text-base">Pendientes</span>
+                                <span id="count-pendiente" class="ml-3 text-xs font-bold bg-yellow-500/20 text-yellow-400 px-2.5 py-0.5 rounded-full">0</span>
+                            </div>
+                            <svg id="chevron-pendiente" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <div id="tickets-pendiente" class="px-4 pb-4 space-y-2 scrollbar-thin overflow-y-auto" style="max-height: 400px;"></div>
+                    </div>
+                    
+                    <!-- En Proceso -->
+                    <div class="bg-brand-card/40 rounded-xl border border-slate-700/50 overflow-hidden">
+                        <button onclick="toggleSection('en-proceso')" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-slate-700/20 transition-colors">
+                            <div class="flex items-center">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 mr-3"></span>
+                                <span class="font-semibold text-slate-200 text-base">En Proceso</span>
+                                <span id="count-en-proceso" class="ml-3 text-xs font-bold bg-blue-500/20 text-blue-400 px-2.5 py-0.5 rounded-full">0</span>
+                            </div>
+                            <svg id="chevron-en-proceso" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <div id="tickets-en-proceso" class="px-4 pb-4 space-y-2 scrollbar-thin overflow-y-auto" style="max-height: 400px;"></div>
+                    </div>
+
+                    <!-- Terminados -->
+                    <div class="bg-brand-card/40 rounded-xl border border-slate-700/50 overflow-hidden">
+                        <button onclick="toggleSection('terminado')" class="w-full flex items-center justify-between px-5 py-3.5 hover:bg-slate-700/20 transition-colors">
+                            <div class="flex items-center">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-3"></span>
+                                <span class="font-semibold text-slate-200 text-base">Terminados</span>
+                                <span id="count-terminado" class="ml-3 text-xs font-bold bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded-full">0</span>
+                            </div>
+                            <svg id="chevron-terminado" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500 transition-transform duration-200 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <div id="tickets-terminado" class="hidden px-4 pb-4 space-y-2 scrollbar-thin overflow-y-auto" style="max-height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PREREGISTER PREVIEW (Admin can see the user portal in an iframe) -->
+            <div id="view-preregister" class="hidden fade-in">
+                <div class="bg-brand-card rounded-xl border border-slate-700/50 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-white">Vista del Portal de Usuario</h3>
+                        <a href="/" target="_blank" class="text-sm text-blue-400 hover:text-blue-300 transition-colors flex items-center">
+                            Abrir en nueva pestaña
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                        </a>
+                    </div>
+                    <iframe src="/" class="w-full rounded-lg border border-slate-700" style="height: calc(100vh - 200px);"></iframe>
+                </div>
+            </div>
+
+            <!-- VIEW TECNICOS -->
+            <div id="view-tecnicos" class="hidden fade-in space-y-6">
+                <div class="bg-brand-card rounded-xl border border-slate-700/50 p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">Administración de Técnicos</h3>
+                            <p class="text-xs text-slate-400">Gestiona los accesos del equipo de Sistemas al panel administrativo.</p>
+                        </div>
+                        <button onclick="openCreateTecnicoModal()" 
+                            class="flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg shadow-lg active:scale-[0.98] transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                            Nuevo Técnico
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-brand-dark/40 border-b border-slate-700/50 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4 rounded-tl-lg">Usuario</th>
+                                    <th class="px-6 py-4">Nombre Completo</th>
+                                    <th class="px-6 py-4 text-right rounded-tr-lg">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tecnicos-table-body" class="divide-y divide-slate-800">
+                                <!-- Cargar dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Ticket Detail -->
+        <div id="ticket-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 fade-in">
+            <div class="bg-brand-card p-6 rounded-2xl border border-slate-700 max-w-lg w-full mx-4 shadow-2xl">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 id="modal-title" class="text-xl font-bold text-white">Ticket #</h3>
+                    <button onclick="closeModal()" class="text-slate-500 hover:text-white transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="flex"><span class="text-slate-500 w-24">Usuario:</span><span id="modal-user" class="text-white font-medium"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">NE:</span><span id="modal-ne" class="text-slate-300"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">Área:</span><span id="modal-area" class="text-slate-300"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">Distrito:</span><span id="modal-distrito" class="text-slate-300"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">Teléfono:</span><span id="modal-telefono" class="text-slate-300"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">Correo:</span><span id="modal-correo" class="text-slate-300"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">Motivo:</span><span id="modal-motivo" class="text-blue-400 font-medium"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">Estado:</span><span id="modal-estado" class="font-medium"></span></div>
+                    <div class="flex"><span class="text-slate-500 w-24">Fecha:</span><span id="modal-fecha" class="text-slate-300"></span></div>
+                </div>
+                
+                <!-- Pendiente actions -->
+                <div id="modal-action-pendiente" class="hidden mt-6">
+                    <button onclick="updateStatus('EN PROCESO')" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3 rounded-xl transition-all shadow-lg active:scale-[0.98]">
+                        ▶ Iniciar Atención
+                    </button>
+                </div>
+                
+                <!-- En Proceso actions -->
+                <div id="modal-action-enproceso" class="hidden mt-5 space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Plantilla de Solución (totalservice)</label>
+                            <select id="modal-template-selector" onchange="applySelectedTemplate()" class="w-full bg-brand-dark border border-slate-700 rounded-xl px-3 py-2 text-white text-sm focus:border-blue-500 focus:outline-none transition-all">
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Localidad</label>
+                            <input type="text" id="modal-localidad" oninput="applySelectedTemplate()" class="w-full bg-brand-dark border border-slate-700 rounded-xl px-3 py-2 text-white text-sm focus:border-blue-500 focus:outline-none transition-all" value="Torre Mitikah Oficinas" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">Atendido por</label>
+                        <input type="text" id="modal-atendido" oninput="applySelectedTemplate()" class="w-full bg-brand-dark border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:border-blue-500 focus:outline-none transition-all" placeholder="Tu nombre" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">Notas DSI (Diagnóstico / Resolución)</label>
+                        <textarea id="modal-notas" class="w-full bg-brand-dark border border-slate-700 rounded-xl px-4 py-2.5 h-36 text-white text-sm focus:border-blue-500 focus:outline-none transition-all scrollbar-thin" placeholder="Detalla qué se hizo..."></textarea>
+                    </div>
+                    <button onclick="updateStatus('TERMINADO')" class="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-semibold py-3 rounded-xl transition-all shadow-lg active:scale-[0.98]">
+                        ✓ Marcar Terminado
+                    </button>
+                </div>
+
+                <!-- Terminado actions -->
+                <div id="modal-action-terminado" class="hidden mt-5">
+                    <div class="bg-brand-dark/60 rounded-xl p-4 border border-slate-700/50 mb-3">
+                        <p class="text-xs text-slate-500 mb-2 uppercase tracking-wider">Plantilla para Service Now</p>
+                        <pre id="modal-template" class="text-xs text-slate-300 whitespace-pre-wrap leading-relaxed"></pre>
+                    </div>
+                    <button onclick="copyTemplate()" class="w-full flex items-center justify-center bg-slate-700 hover:bg-slate-600 px-4 py-2.5 rounded-xl transition-colors text-sm font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+                        Copiar Plantilla
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Crear Técnico -->
+        <div id="tecnico-create-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 fade-in">
+            <div class="bg-brand-card p-6 rounded-2xl border border-slate-700 max-w-md w-full mx-4 shadow-2xl">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-xl font-bold text-white">Nuevo Técnico DSI</h3>
+                    <button onclick="closeCreateTecnicoModal()" class="text-slate-500 hover:text-white transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                
+                <form id="create-tecnico-form" onsubmit="handleCreateTecnico(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1 font-medium">Nombre de Usuario (Log In)</label>
+                        <input type="text" id="create-tecnico-user" required 
+                            class="w-full bg-brand-dark border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:border-blue-500 focus:outline-none transition-all"
+                            placeholder="e.g. jlopez" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1 font-medium">Nombre Completo</label>
+                        <input type="text" id="create-tecnico-nombre" required 
+                            class="w-full bg-brand-dark border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:border-blue-500 focus:outline-none transition-all"
+                            placeholder="e.g. Juan López Pérez" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1 font-medium">Contraseña Inicial</label>
+                        <input type="password" id="create-tecnico-password" required 
+                            class="w-full bg-brand-dark border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:border-blue-500 focus:outline-none transition-all"
+                            placeholder="Mínimo 6 caracteres" minlength="6" />
+                    </div>
+                    
+                    <div id="create-tecnico-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 px-3.5 py-2.5 rounded-xl"></div>
+                    
+                    <button type="submit" 
+                        class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3 rounded-xl transition-all shadow-lg active:scale-[0.98]">
+                        Registrar Técnico
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Cambiar Contraseña -->
+        <div id="tecnico-password-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 fade-in">
+            <div class="bg-brand-card p-6 rounded-2xl border border-slate-700 max-w-md w-full mx-4 shadow-2xl">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-xl font-bold text-white">Cambiar Contraseña</h3>
+                    <button onclick="closePasswordModal()" class="text-slate-500 hover:text-white transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                
+                <p class="text-xs text-slate-400 mb-4">Actualizando la contraseña para el usuario: <strong id="password-modal-user-display" class="text-slate-200"></strong></p>
+                
+                <form id="password-tecnico-form" onsubmit="handleUpdatePassword(event)" class="space-y-4">
+                    <input type="hidden" id="password-modal-user" />
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1 font-medium">Nueva Contraseña</label>
+                        <input type="password" id="password-modal-new" required 
+                            class="w-full bg-brand-dark border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm focus:border-blue-500 focus:outline-none transition-all"
+                            placeholder="Mínimo 6 caracteres" minlength="6" />
+                    </div>
+                    
+                    <div id="password-tecnico-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 px-3.5 py-2.5 rounded-xl"></div>
+                    
+                    <button type="submit" 
+                        class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3 rounded-xl transition-all shadow-lg active:scale-[0.98]">
+                        Actualizar Contraseña
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    const API = '/api';
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+    let allTickets = [];
+    let selectedTicket = null;
+
+    // ── Tab Navigation ──
+    function switchTab(tab) {
+        // Desktop Tab Buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('bg-brand-accent/10', 'text-brand-highlight');
+            btn.classList.add('text-slate-400');
+        });
+        const active = document.getElementById(`nav-${tab}`);
+        if (active) {
+            active.classList.add('bg-brand-accent/10', 'text-brand-highlight');
+            active.classList.remove('text-slate-400');
+        }
+
+        // Mobile Tab Buttons
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+            btn.classList.remove('bg-brand-accent/10', 'text-brand-highlight');
+            btn.classList.add('text-slate-400');
+        });
+        const activeMobile = document.getElementById(`mobile-nav-${tab}`);
+        if (activeMobile) {
+            activeMobile.classList.add('bg-brand-accent/10', 'text-brand-highlight');
+            activeMobile.classList.remove('text-slate-400');
+        }
+
+        document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+        document.getElementById('view-preregister').classList.toggle('hidden', tab !== 'preregister');
+        document.getElementById('view-tecnicos').classList.toggle('hidden', tab !== 'tecnicos');
+        
+        const filterDate = document.getElementById('filter-date');
+        const btnExport = document.getElementById('btn-export');
+        if (filterDate) filterDate.classList.toggle('hidden', tab !== 'dashboard');
+        if (btnExport) btnExport.classList.toggle('hidden', tab !== 'dashboard');
+        
+        if (tab === 'dashboard') {
+            document.getElementById('header-title').innerText = 'Panel de Control DSI';
+            fetchTickets();
+        } else if (tab === 'preregister') {
+            document.getElementById('header-title').innerText = 'Módulo de Prerregistro';
+        } else if (tab === 'tecnicos') {
+            document.getElementById('header-title').innerText = 'Administración de Técnicos';
+            fetchTecnicos();
+        }
+    }
+
+    // ── Technical Users AJAX Handlers ──
+    async function fetchTecnicos() {
+        try {
+            const res = await fetch(`${API}/tecnicos`);
+            if (res.ok) {
+                const tecnicos = await res.json();
+                renderTecnicos(tecnicos);
+            } else if (res.status === 401) {
+                window.location.href = '/login';
+            }
+        } catch (e) {
+            console.error('Error fetching tecnicos:', e);
+        }
+    }
+
+    function renderTecnicos(tecnicos) {
+        const tbody = document.getElementById('tecnicos-table-body');
+        if (tecnicos.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" class="px-6 py-8 text-center text-slate-500 italic">No hay técnicos registrados.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = tecnicos.map(t => {
+            const isMainAdmin = t.usuario === 'dsiadmin';
+            return `
+            <tr class="hover:bg-slate-800/30 transition-colors">
+                <td class="px-6 py-4 font-semibold text-white text-sm">${escapeHtml(t.usuario)}</td>
+                <td class="px-6 py-4 text-slate-300 text-sm">${escapeHtml(t.nombre)}</td>
+                <td class="px-6 py-4 text-right space-x-2">
+                    <button onclick="openPasswordModal('${escapeHtml(t.usuario)}')" 
+                        class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 rounded-lg transition-colors">
+                        Contraseña
+                    </button>
+                    ${isMainAdmin ? `
+                    <button disabled title="No se puede eliminar el administrador principal"
+                        class="px-3 py-1.5 bg-red-600/10 text-red-500/40 text-xs font-semibold rounded-lg cursor-not-allowed">
+                        Eliminar
+                    </button>
+                    ` : `
+                    <button onclick="deleteTecnico('${escapeHtml(t.usuario)}')" 
+                        class="px-3 py-1.5 bg-red-600/20 hover:bg-red-600/30 text-xs font-semibold text-red-400 rounded-lg transition-colors">
+                        Eliminar
+                    </button>
+                    `}
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function openCreateTecnicoModal() {
+        document.getElementById('tecnico-create-modal').classList.remove('hidden');
+        document.getElementById('create-tecnico-user').value = '';
+        document.getElementById('create-tecnico-nombre').value = '';
+        document.getElementById('create-tecnico-password').value = '';
+        document.getElementById('create-tecnico-error').classList.add('hidden');
+    }
+
+    function closeCreateTecnicoModal() {
+        document.getElementById('tecnico-create-modal').classList.add('hidden');
+    }
+
+    async function handleCreateTecnico(e) {
+        e.preventDefault();
+        const usuario = document.getElementById('create-tecnico-user').value.trim();
+        const nombre = document.getElementById('create-tecnico-nombre').value.trim();
+        const password = document.getElementById('create-tecnico-password').value;
+        const errDiv = document.getElementById('create-tecnico-error');
+
+        errDiv.classList.add('hidden');
+
+        try {
+            const res = await fetch(`${API}/tecnicos`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario, nombre, password })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                closeCreateTecnicoModal();
+                fetchTecnicos();
+            } else {
+                errDiv.innerText = data.error || 'Ocurrió un error al registrar el técnico.';
+                errDiv.classList.remove('hidden');
+            }
+        } catch (err) {
+            console.error(err);
+            errDiv.innerText = 'Error de conexión con el servidor.';
+            errDiv.classList.remove('hidden');
+        }
+    }
+
+    function openPasswordModal(usuario) {
+        document.getElementById('tecnico-password-modal').classList.remove('hidden');
+        document.getElementById('password-modal-user').value = usuario;
+        document.getElementById('password-modal-user-display').innerText = usuario;
+        document.getElementById('password-modal-new').value = '';
+        document.getElementById('password-tecnico-error').classList.add('hidden');
+    }
+
+    function closePasswordModal() {
+        document.getElementById('tecnico-password-modal').classList.add('hidden');
+    }
+
+    async function handleUpdatePassword(e) {
+        e.preventDefault();
+        const usuario = document.getElementById('password-modal-user').value;
+        const password = document.getElementById('password-modal-new').value;
+        const errDiv = document.getElementById('password-tecnico-error');
+
+        errDiv.classList.add('hidden');
+
+        try {
+            const res = await fetch(`${API}/tecnicos/${usuario}/password`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                closePasswordModal();
+                alert(`Contraseña para ${usuario} actualizada con éxito.`);
+            } else {
+                errDiv.innerText = data.error || 'Ocurrió un error al actualizar la contraseña.';
+                errDiv.classList.remove('hidden');
+            }
+        } catch (err) {
+            console.error(err);
+            errDiv.innerText = 'Error de conexión con el servidor.';
+            errDiv.classList.remove('hidden');
+        }
+    }
+
+    async function deleteTecnico(usuario) {
+        if (usuario === 'dsiadmin') {
+            alert('No se puede eliminar el administrador principal.');
+            return;
+        }
+
+        if (!confirm(`¿Estás seguro de que deseas eliminar el usuario técnico "${usuario}"? Esta acción no se puede deshacer.`)) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/tecnicos/${usuario}`, {
+                method: 'DELETE'
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                fetchTecnicos();
+            } else {
+                alert(data.error || 'Error al eliminar el técnico.');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error de conexión.');
+        }
+    }
+
+    // ── Fetch & Render ──
+    async function fetchTickets() {
+        try {
+            const res = await fetch(`${API}/tickets`);
+            if (res.ok) {
+                allTickets = await res.json();
+                applyFilters();
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    function getCategoryClass(cat) {
+        if (!cat) return 'cat-otros';
+        const c = cat.toLowerCase();
+        if (c.includes('certif')) return 'cat-cert';
+        if (c.includes('veridium')) return 'cat-veridium';
+        if (c.includes('diagnós') || c.includes('diagnos')) return 'cat-diag';
+        if (c.includes('accesos')) return 'cat-accesos';
+        if (c.includes('conectiv')) return 'cat-conectividad';
+        if (c.includes('seguridad')) return 'cat-seguridad';
+        if (c.includes('hardware')) return 'cat-hardware';
+        return 'cat-otros';
+    }
+
+    function getCategoryDot(cat) {
+        const map = {
+            'cat-cert': 'bg-blue-500',
+            'cat-veridium': 'bg-violet-500',
+            'cat-diag': 'bg-red-500',
+            'cat-accesos': 'bg-amber-500',
+            'cat-conectividad': 'bg-cyan-500',
+            'cat-seguridad': 'bg-red-600',
+            'cat-hardware': 'bg-orange-500',
+            'cat-otros': 'bg-slate-500'
+        };
+        return map[getCategoryClass(cat)] || 'bg-slate-500';
+    }
+
+    function shortCategory(cat) {
+        if (!cat) return 'OTROS';
+        return cat.split('(')[0].trim().split('/')[0].trim();
+    }
+
+    function renderAll(tickets) {
+        const statuses = ['PENDIENTE', 'EN PROCESO', 'TERMINADO'];
+        
+        statuses.forEach(status => {
+            const key = status.toLowerCase().replace(' ', '-');
+            const container = document.getElementById(`tickets-${key}`);
+            const filtered = tickets.filter(t => t.estado === status);
+            
+            document.getElementById(`count-${key}`).innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-sm text-slate-600 italic text-center py-8">Sin tickets ${status.toLowerCase()}</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(t => {
+                const catClass = getCategoryClass(t.solicitud_categoria);
+                const dotColor = getCategoryDot(t.solicitud_categoria);
+                const escapedTicket = encodeURIComponent(JSON.stringify(t));
+                return `
+                <div onclick='openModal(decodeURIComponent("${escapedTicket}"))' 
+                     class="${catClass} bg-slate-800/80 p-3 rounded-lg cursor-pointer hover:bg-slate-700/80 transition-all border border-slate-700/50 hover:border-slate-600">
+                    <div class="flex justify-between items-start">
+                        <span class="font-semibold text-white text-sm leading-tight">${escapeHtml(t.nombre_completo || 'Sin nombre')}</span>
+                        <span class="text-[10px] text-slate-500 ml-2 flex-shrink-0">#${t.id_ticket}</span>
+                    </div>
+                    <div class="flex items-center mt-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full ${dotColor} mr-1.5 flex-shrink-0"></span>
+                        <span class="text-xs text-slate-400 truncate">${escapeHtml(shortCategory(t.solicitud_categoria))}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-600 mt-1">${t.fecha_registro ? new Date(t.fecha_registro).toLocaleString('es-MX', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : ''}</div>
+                </div>`;
+            }).join('');
+        });
+
+        updateKPIs(tickets);
+    }
+
+    // ── KPIs ──
+    function updateKPIs(tickets) {
+        const today = new Date().toISOString().slice(0, 10);
+        const todayTickets = tickets.filter(t => t.fecha_registro && t.fecha_registro.slice(0, 10) === today);
+        const pending = tickets.filter(t => t.estado === 'PENDIENTE');
+        const doneToday = todayTickets.filter(t => t.estado === 'TERMINADO');
+
+        document.getElementById('kpi-today').innerText = todayTickets.length;
+        document.getElementById('kpi-pending').innerText = pending.length;
+        document.getElementById('kpi-done').innerText = doneToday.length;
+
+        // Top category
+        const catCount = {};
+        tickets.forEach(t => {
+            if (t.solicitud_categoria) {
+                const short = shortCategory(t.solicitud_categoria);
+                catCount[short] = (catCount[short] || 0) + 1;
+            }
+        });
+        const sorted = Object.entries(catCount).sort((a, b) => b[1] - a[1]);
+        document.getElementById('kpi-top').innerText = sorted.length > 0 ? `${sorted[0][0]} (${sorted[0][1]})` : '—';
+    }
+
+    // ── Search / Filter ──
+    function applyFilters() {
+        const q = document.getElementById('search-input').value.toLowerCase().trim();
+        const dateVal = document.getElementById('filter-date').value;
+        
+        let filtered = allTickets;
+        
+        // 1. Filter by search query (user, ticket number, category, district)
+        if (q) {
+            filtered = filtered.filter(t =>
+                (t.nombre_completo || '').toLowerCase().includes(q) ||
+                (t.id_empleado || '').toLowerCase().includes(q) ||
+                (t.solicitud_categoria || '').toLowerCase().includes(q) ||
+                (t.delegacion_distrito || '').toLowerCase().includes(q) ||
+                String(t.id_ticket).includes(q)
+            );
+        }
+        
+        // 2. Filter by date in JavaScript
+        if (dateVal !== 'all') {
+            const now = new Date();
+            filtered = filtered.filter(t => {
+                if (!t.fecha_registro) return false;
+                const tDate = new Date(t.fecha_registro);
+                
+                if (dateVal === 'today') {
+                    return tDate.toDateString() === now.toDateString();
+                } else if (dateVal === 'week') {
+                    const diffTime = Math.abs(now - tDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    return diffDays <= 7;
+                } else if (dateVal === 'month') {
+                    return tDate.getMonth() === now.getMonth() && tDate.getFullYear() === now.getFullYear();
+                }
+                return true;
+            });
+        }
+        
+        renderAll(filtered);
+    }
+
+    // ── Modal ──
+    // ── Helper to find template key by category title ──
+    function findTemplateKeyByTitle(title) {
+        if (!title) return "principal";
+        const cleanTitle = title.toLowerCase().trim();
+        for (const [key, value] of Object.entries(SUPPORT_TEMPLATES)) {
+            if (value.titulo.toLowerCase().trim() === cleanTitle || key.toLowerCase().trim() === cleanTitle) {
+                return key;
+            }
+        }
+        // Fallback search partial
+        for (const [key, value] of Object.entries(SUPPORT_TEMPLATES)) {
+            if (cleanTitle.includes(value.titulo.toLowerCase().trim()) || value.titulo.toLowerCase().trim().includes(cleanTitle)) {
+                return key;
+            }
+        }
+        return "principal";
+    }
+
+    // ── Populate the selector ──
+    function initTemplateSelector() {
+        const selector = document.getElementById('modal-template-selector');
+        if (!selector) return;
+        if (selector.options.length > 0) return; // already populated
+        
+        for (const [key, value] of Object.entries(SUPPORT_TEMPLATES)) {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.innerText = value.titulo;
+            selector.appendChild(opt);
+        }
+    }
+
+    // ── Generate the full text template ──
+    function generateNotesFromTemplate(templateKey, ticket, atendidoPor, localidad) {
+        const t = SUPPORT_TEMPLATES[templateKey] || SUPPORT_TEMPLATES["principal"];
+        
+        const cleanAtiende = atendidoPor || t.atiende || "Alberto Avila Monterrubio";
+        const cleanLocalidad = localidad || t.localidad || "Torre Mitikah Oficinas";
+        const validTo = `${ticket.nombre_completo || ''} (${ticket.id_empleado || ''})`;
+        
+        // Format current date/time like DD/MM/AAAA HH:MM
+        const now = new Date();
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const year = now.getFullYear();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const formattedDate = `${day}/${month}/${year} ${hours}:${minutes}`;
+
+        const stepsText = t.seguimiento.map((step, idx) => {
+            if (/^\d+\.-/.test(step)) {
+                return step;
+            }
+            return `${idx + 1}.- ${step}`;
+        }).join('\n');
+
+        return `Descripción:${t.descripcion}\nSeguimiento:\n${stepsText}\nConclusión:${t.conclusion}\nAtiende: ${cleanAtiende}\nLocalidad: ${cleanLocalidad}\nValidó: ${validTo}\nFecha: ${formattedDate}`;
+    }
+
+    // ── Apply selected template to modal-notas ──
+    function applySelectedTemplate() {
+        const selector = document.getElementById('modal-template-selector');
+        if (!selector) return;
+        const key = selector.value;
+        const atendido = document.getElementById('modal-atendido').value.trim();
+        const localidad = document.getElementById('modal-localidad').value.trim();
+        
+        if (atendido) {
+            localStorage.setItem('dsi_tecnico_nombre', atendido);
+        }
+        
+        const notesText = generateNotesFromTemplate(key, selectedTicket, atendido, localidad);
+        document.getElementById('modal-notas').value = notesText;
+    }
+
+    // ── Modal ──
+    function openModal(ticketJson) {
+        selectedTicket = typeof ticketJson === 'string' ? JSON.parse(ticketJson) : ticketJson;
+        const t = selectedTicket;
+        
+        document.getElementById('ticket-modal').classList.remove('hidden');
+        document.getElementById('modal-title').innerText = `Ticket #${t.id_ticket}`;
+        document.getElementById('modal-user').innerText = t.nombre_completo || 'Sin nombre';
+        document.getElementById('modal-ne').innerText = t.id_empleado || '—';
+        document.getElementById('modal-area').innerText = t.area_puesto || '—';
+        document.getElementById('modal-distrito').innerText = t.delegacion_distrito || '—';
+        document.getElementById('modal-telefono').innerText = t.telefono_celular || '—';
+        document.getElementById('modal-correo').innerText = t.correo_electronico || '—';
+        document.getElementById('modal-motivo').innerText = t.solicitud_categoria || '—';
+        document.getElementById('modal-fecha').innerText = t.fecha_registro ? new Date(t.fecha_registro).toLocaleString('es-MX') : '—';
+
+        const estadoEl = document.getElementById('modal-estado');
+        estadoEl.innerText = t.estado;
+        estadoEl.className = 'font-medium ' + (t.estado === 'PENDIENTE' ? 'text-yellow-400' : t.estado === 'EN PROCESO' ? 'text-blue-400' : 'text-emerald-400');
+
+        document.getElementById('modal-action-pendiente').classList.add('hidden');
+        document.getElementById('modal-action-enproceso').classList.add('hidden');
+        document.getElementById('modal-action-terminado').classList.add('hidden');
+
+        if (t.estado === 'PENDIENTE') {
+            document.getElementById('modal-action-pendiente').classList.remove('hidden');
+        } else if (t.estado === 'EN PROCESO') {
+            document.getElementById('modal-action-enproceso').classList.remove('hidden');
+            
+            // Populate select template dropdown
+            initTemplateSelector();
+            
+            // Restore saved technician name
+            const savedName = localStorage.getItem('dsi_tecnico_nombre') || '';
+            document.getElementById('modal-atendido').value = savedName;
+            document.getElementById('modal-localidad').value = "Torre Mitikah Oficinas";
+            
+            // Find and select template key based on ticket reason
+            const tKey = findTemplateKeyByTitle(t.solicitud_categoria);
+            document.getElementById('modal-template-selector').value = tKey;
+            
+            // Generate and fill notes
+            applySelectedTemplate();
+        } else if (t.estado === 'TERMINADO') {
+            document.getElementById('modal-action-terminado').classList.remove('hidden');
+            const tmpl = `[SOPORTE DSI REGIONAL]\nColaborador: ${t.nombre_completo || ''} (NE: ${t.id_empleado || ''})\nÁrea: ${t.area_puesto || 'N/A'} | Distrito: ${t.delegacion_distrito || 'N/A'}\nContacto: ${t.telefono_celular || 'N/A'} | Correo: ${t.correo_electronico || 'N/A'}\n---\nDETALLE DE SOPORTE: ${t.solicitud_categoria || ''}\n${t.notas_dsi || 'Atención completada exitosamente.'}\n---\nEstatus: Terminado\nAtendido por: ${t.atendido_por || 'Soporte DSI'}`;
+            document.getElementById('modal-template').innerText = tmpl;
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('ticket-modal').classList.add('hidden');
+        selectedTicket = null;
+    }
+
+    async function updateStatus(newStatus) {
+        if (!selectedTicket) return;
+        const payload = { estado: newStatus };
+        if (newStatus === 'TERMINADO') {
+            payload.notas_dsi = document.getElementById('modal-notas').value;
+            payload.atendido_por = document.getElementById('modal-atendido').value;
+        }
+        try {
+            const res = await fetch(`${API}/tickets/${selectedTicket.id_ticket}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) { closeModal(); fetchTickets(); }
+        } catch (e) { console.error(e); }
+    }
+
+    function copyTemplate() {
+        const tmpl = document.getElementById('modal-template').innerText;
+        navigator.clipboard.writeText(tmpl).then(() => {
+            const btn = event.target.closest('button');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg> ¡Copiado!';
+            setTimeout(() => btn.innerHTML = original, 2000);
+        });
+    }
+
+    // ── Export ──
+    function exportExcel() {
+        const dateFilter = document.getElementById('filter-date').value;
+        const searchQuery = document.getElementById('search-input').value.trim();
+        window.open(`${API}/export/excel?filter=${dateFilter}&q=${encodeURIComponent(searchQuery)}`, '_blank');
+    }
+
+    // ── Collapsible Sections ──
+    function toggleSection(key) {
+        const container = document.getElementById(`tickets-${key}`);
+        const chevron = document.getElementById(`chevron-${key}`);
+        const isHidden = container.classList.contains('hidden');
+        
+        if (isHidden) {
+            container.classList.remove('hidden');
+            chevron.classList.remove('rotate-180');
+        } else {
+            container.classList.add('hidden');
+            chevron.classList.add('rotate-180');
+        }
+    }
+
+    // ── Init ──
+    switchTab('dashboard');
+    // Auto-refresh every 15 seconds
+    setInterval(fetchTickets, 15000);
+    </script>
+</body>
+</html>

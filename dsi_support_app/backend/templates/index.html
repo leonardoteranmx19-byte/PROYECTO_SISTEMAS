@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Servicio DSI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#3b82f6',
+                            highlight: '#60a5fa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Feather Icons for lucide-react replacement -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; }
+        .tab-btn.active { background-color: rgba(59, 130, 246, 0.1); color: #60a5fa; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-200">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-brand-card flex flex-col border-r border-slate-700/50">
+        <div class="h-16 flex items-center px-6 border-b border-slate-700/50">
+            <h1 class="text-xl font-bold text-white tracking-wide">
+                <span class="text-brand-accent">Portal</span> DSI
+            </h1>
+        </div>
+        
+        <nav class="flex-1 py-4 px-3 space-y-1">
+            <button id="nav-dashboard" class="tab-btn active w-full flex items-center px-3 py-2 rounded-lg transition-colors text-slate-400 hover:bg-slate-800 hover:text-slate-200" onclick="switchTab('dashboard')">
+                <i data-feather="layout" class="w-5 h-5 mr-3"></i>
+                Dashboard
+            </button>
+            
+            <button id="nav-preregister" class="tab-btn w-full flex items-center px-3 py-2 rounded-lg transition-colors text-slate-400 hover:bg-slate-800 hover:text-slate-200" onclick="switchTab('preregister')">
+                <i data-feather="user-plus" class="w-5 h-5 mr-3"></i>
+                Prerregistro QR
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 bg-brand-dark overflow-y-auto relative">
+        <header class="h-16 bg-brand-card/50 backdrop-blur-md flex items-center px-8 border-b border-slate-700/50 sticky top-0 z-10">
+            <h2 id="header-title" class="text-lg font-semibold text-white capitalize">
+                Panel de Control DSI
+            </h2>
+        </header>
+
+        <div class="p-8">
+            <!-- DASHBOARD VIEW -->
+            <div id="view-dashboard" class="space-y-6 block">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-140px)]">
+                    <div class="bg-brand-card/40 rounded-xl border border-slate-700/50 p-4 flex flex-col">
+                        <h3 class="font-medium text-slate-300 flex items-center border-b border-slate-700 pb-2">
+                            <span class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></span> Pendientes
+                        </h3>
+                        <div id="tickets-pendiente" class="flex-1 overflow-y-auto space-y-3 mt-4"></div>
+                    </div>
+                    
+                    <div class="bg-brand-card/40 rounded-xl border border-slate-700/50 p-4 flex flex-col">
+                        <h3 class="font-medium text-slate-300 flex items-center border-b border-slate-700 pb-2">
+                            <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span> En Proceso
+                        </h3>
+                        <div id="tickets-en-proceso" class="flex-1 overflow-y-auto space-y-3 mt-4"></div>
+                    </div>
+
+                    <div class="bg-brand-card/40 rounded-xl border border-slate-700/50 p-4 flex flex-col">
+                        <h3 class="font-medium text-slate-300 flex items-center border-b border-slate-700 pb-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></span> Terminados
+                        </h3>
+                        <div id="tickets-terminado" class="flex-1 overflow-y-auto space-y-3 mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PREREGISTER VIEW -->
+            <div id="view-preregister" class="hidden max-w-md mx-auto bg-brand-card rounded-2xl border border-slate-700/50 p-8 shadow-xl mt-10">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-brand-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-feather="user-plus" class="w-8 h-8 text-brand-highlight"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Registro de Visita</h3>
+                </div>
+                
+                <!-- Step 1: NE Search -->
+                <div id="prereg-step-1" class="space-y-4">
+                    <label class="block text-sm font-medium text-slate-400">Número de Empleado (NE)</label>
+                    <input type="text" id="input-ne" class="w-full bg-brand-dark border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:border-brand-accent focus:outline-none" placeholder="Ej. 123456" />
+                    <button onclick="searchNE()" class="w-full bg-brand-accent hover:bg-blue-600 text-white font-medium py-2.5 rounded-lg">Buscar / Continuar</button>
+                </div>
+
+                <!-- Step 2: Form -->
+                <div id="prereg-step-2" class="space-y-4 hidden">
+                    <div id="user-welcome" class="hidden p-3 bg-green-500/10 border border-green-500/20 rounded text-sm text-green-400 mb-4"></div>
+                    
+                    <div class="space-y-3">
+                        <input type="text" id="input-nombre" placeholder="Nombre Completo" class="w-full bg-brand-dark border border-slate-700 rounded-lg px-3 py-2" />
+                        <input type="text" id="input-telefono" placeholder="Teléfono" class="w-full bg-brand-dark border border-slate-700 rounded-lg px-3 py-2" />
+                        <input type="text" id="input-area" placeholder="Área / Puesto" class="w-full bg-brand-dark border border-slate-700 rounded-lg px-3 py-2" />
+                        <input type="text" id="input-delegacion" placeholder="Delegación" class="w-full bg-brand-dark border border-slate-700 rounded-lg px-3 py-2" />
+                    </div>
+                    
+                    <div class="pt-2">
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Motivo del Soporte</label>
+                        <select id="input-motivo" class="w-full bg-brand-dark border border-slate-700 rounded-lg px-3 py-2 text-white">
+                            <option value="">Seleccione un motivo...</option>
+                            <option value="CERTIFICACIÓN / RECERTIFICACIÓN">CERTIFICACIÓN / RECERTIFICACIÓN</option>
+                            <option value="VERIDIUM (Enrolamiento / Acceso)">VERIDIUM (Enrolamiento / Acceso)</option>
+                            <option value="DIAGNÓSTICO (Hardware / Software / Lentitud)">DIAGNÓSTICO (Hardware / Software / Lentitud)</option>
+                            <option value="ACCESOS (OKTA / Cuentas Google / SAP / Windows / Correo)">ACCESOS (OKTA / Cuentas Google / SAP / Windows / Correo)</option>
+                            <option value="CONECTIVIDAD (WIFI PAN / WIFI MTK / VPN)">CONECTIVIDAD (WIFI PAN / WIFI MTK / VPN)</option>
+                            <option value="SEGURIDAD (Carbon Black / Bloqueos)">SEGURIDAD (Carbon Black / Bloqueos)</option>
+                            <option value="HARDWARE (Garantías Lenovo-Dell / HDD / Cambios de equipo)">HARDWARE (Garantías Lenovo-Dell / HDD / Cambios de equipo)</option>
+                            <option value="OTROS (Impresoras / Respaldos / Licencias)">OTROS (Impresoras / Respaldos / Licencias)</option>
+                        </select>
+                    </div>
+                    <button onclick="submitPreregister()" class="w-full bg-brand-accent hover:bg-blue-600 text-white font-medium py-2.5 rounded-lg mt-4">Confirmar Registro</button>
+                </div>
+
+                <!-- Step 3: Success -->
+                <div id="prereg-step-3" class="hidden text-center text-green-400">
+                    <i data-feather="check-circle" class="w-16 h-16 mx-auto mb-4"></i>
+                    <p id="success-msg"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Ticket Detail -->
+        <div id="ticket-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+            <div class="bg-brand-card p-6 rounded-xl border border-slate-700 max-w-lg w-full text-white">
+                <h3 id="modal-title" class="text-xl font-bold mb-4">Ticket #</h3>
+                <p><strong>Usuario:</strong> <span id="modal-user"></span></p>
+                <p><strong>Motivo:</strong> <span id="modal-motivo"></span></p>
+                <p><strong>Estado:</strong> <span id="modal-estado"></span></p>
+                
+                <div id="modal-action-pendiente" class="hidden mt-6">
+                    <button onclick="updateTicketStatus('EN PROCESO')" class="w-full bg-blue-600 py-2 rounded">Iniciar Atención</button>
+                </div>
+                
+                <div id="modal-action-enproceso" class="hidden mt-4 space-y-3">
+                    <textarea id="modal-notas" placeholder="Notas DSI (Diagnóstico/Resolución)" class="w-full bg-brand-dark border border-slate-700 rounded px-3 py-2 h-24 text-white"></textarea>
+                    <input type="text" id="modal-atendido" placeholder="Atendido por (Tu Nombre)" class="w-full bg-brand-dark border border-slate-700 rounded px-3 py-2 text-white" />
+                    <button onclick="updateTicketStatus('TERMINADO')" class="w-full bg-emerald-600 py-2 rounded">Marcar Terminado</button>
+                </div>
+
+                <div id="modal-action-terminado" class="hidden mt-6">
+                    <p class="text-sm text-slate-400 mb-2">Plantilla generada para Service Now:</p>
+                    <button onclick="copyTemplate()" class="flex items-center justify-center bg-slate-800 px-4 py-2 rounded hover:bg-slate-700 w-full">
+                        <i data-feather="copy" class="w-4 h-4 mr-2"></i> Copiar Plantilla
+                    </button>
+                </div>
+
+                <button onclick="closeModal()" class="mt-4 text-sm text-slate-500 hover:text-white underline w-full text-center">Cerrar</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        feather.replace();
+    </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Servicio DSI — Prerregistro</title>
+    <meta name="description" content="Prerregistro de soporte técnico DSI Regional. Escanea el QR y regístrate rápidamente.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#3b82f6',
+                            highlight: '#60a5fa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); min-height: 100vh; }
+        .glass { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(100, 116, 139, 0.2); }
+        .pulse-ring { animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .success-check { animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes scaleIn { from { transform: scale(0); } to { transform: scale(1); } }
+        select option { background: #1e293b; color: #e2e8f0; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 text-slate-200">
+
+    <div class="w-full max-w-md">
+        <!-- Header -->
+        <div class="text-center mb-6 fade-in">
+            <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/20 pulse-ring">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-white">Portal de Servicio <span class="text-blue-400">DSI</span></h1>
+            <p class="text-slate-400 text-sm mt-1">Módulo de Prerregistro de Soporte</p>
+        </div>
+
+        <!-- Card -->
+        <div class="glass rounded-2xl p-6 shadow-2xl">
+            
+            <!-- Step 1: NE Search -->
+            <div id="step-1" class="fade-in">
+                <div class="mb-5">
+                    <label class="block text-sm font-medium text-slate-400 mb-2">Número de Empleado (NE)</label>
+                    <input type="text" id="input-ne" 
+                        class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-4 py-3 text-white text-lg text-center tracking-widest focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all" 
+                        placeholder="Ej. 123456"
+                        inputmode="numeric"
+                        autocomplete="off" />
+                </div>
+                <button onclick="searchNE()" id="btn-search"
+                    class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-blue-600/20 active:scale-[0.98]">
+                    Buscar / Continuar
+                </button>
+            </div>
+
+            <!-- Step 2: Form -->
+            <div id="step-2" class="hidden fade-in">
+                <div id="user-welcome" class="hidden p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 mb-5">
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span id="welcome-text" class="font-semibold text-sm"></span>
+                    </div>
+                    <div id="welcome-info" class="text-xs text-slate-300 mt-1 pl-7"></div>
+                </div>
+                
+                <div id="user-fields" class="space-y-3 mb-4">
+                    <input type="text" id="input-nombre" placeholder="Nombre Completo" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none transition-all" />
+                    <input type="text" id="input-telefono" placeholder="Teléfono Celular" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none transition-all" inputmode="tel" />
+                    <div>
+                        <input type="email" id="input-correo" placeholder="Correo Electrónico (@totalplay.com.mx)" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none transition-all" />
+                        <div class="flex items-center mt-2 pl-1">
+                            <input type="checkbox" id="check-no-correo" onchange="toggleNoCorreo(false)" class="w-4 h-4 rounded border-slate-600 bg-brand-dark text-blue-500 focus:ring-blue-500/20" />
+                            <label for="check-no-correo" class="text-xs text-slate-400 ml-2 cursor-pointer select-none">No tengo correo corporativo</label>
+                        </div>
+                    </div>
+                    <input type="text" id="input-area" placeholder="Área / Puesto" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none transition-all" />
+                    <input type="text" id="input-delegacion" placeholder="Delegación / Distrito" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none transition-all" />
+                </div>
+
+                <!-- Contenedor para pedir datos faltantes de usuarios existentes -->
+                <div id="missing-fields-container" class="hidden mb-4 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-3">
+                    <p class="text-xs text-amber-400 font-medium flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        Por favor completa tus datos de contacto:
+                    </p>
+                    <div id="missing-phone-wrapper" class="hidden">
+                        <label class="block text-xs text-slate-400 mb-1">Teléfono Celular</label>
+                        <input type="text" id="input-telefono-missing" placeholder="Teléfono" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none transition-all" inputmode="tel" />
+                    </div>
+                    <div id="missing-correo-wrapper" class="hidden">
+                        <label class="block text-xs text-slate-400 mb-1">Correo Electrónico (@totalplay.com.mx)</label>
+                        <input type="email" id="input-correo-missing" placeholder="ejemplo@totalplay.com.mx" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none transition-all" />
+                        <div class="flex items-center mt-1.5 pl-1">
+                            <input type="checkbox" id="check-no-correo-missing" onchange="toggleNoCorreo(true)" class="w-4 h-4 rounded border-slate-600 bg-brand-dark text-blue-500 focus:ring-blue-500/20" />
+                            <label for="check-no-correo-missing" class="text-xs text-slate-400 ml-2 cursor-pointer select-none">No tengo correo corporativo</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hardware info (autocompleted) -->
+                <div id="hardware-info" class="hidden mb-4 p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-sm text-indigo-300">
+                    <p class="font-medium text-indigo-400 mb-1">📦 Equipo registrado anteriormente:</p>
+                    <p id="hardware-detail"></p>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-400 mb-2">Motivo del Soporte</label>
+                    <select id="input-motivo" class="w-full bg-brand-dark/80 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none transition-all">
+                        <option value="">Seleccione un motivo...</option>
+                        <option value="Certificación del equipo">Certificación del equipo</option>
+                        <option value="Recertificación del equipo">Recertificación del equipo</option>
+                        <option value="Diagnóstico de equipo (Hardware / Dictamen)">Diagnóstico de equipo (Hardware / Dictamen)</option>
+                        <option value="WIFI Torre Mitikah">WIFI Torre Mitikah</option>
+                        <option value="WIFI CDO Pantitlán">WIFI CDO Pantitlán</option>
+                        <option value="VPN Chromebook">VPN Chromebook</option>
+                        <option value="Licencia Microsoft 365 (Office)">Licencia Microsoft 365 (Office)</option>
+                        <option value="Licencia de Google / Chromebook">Licencia de Google / Chromebook</option>
+                        <option value="Configuración de OKTA Verify">Configuración de OKTA Verify</option>
+                        <option value="Verificación / Error de OKTA Verify">Verificación / Error de OKTA Verify</option>
+                        <option value="Cambio de dispositivo de OKTA Verify">Cambio de dispositivo de OKTA Verify</option>
+                        <option value="Enrolamiento a Veridium ID">Enrolamiento a Veridium ID</option>
+                        <option value="Cambio de dispositivo de Veridium ID">Cambio de dispositivo de Veridium ID</option>
+                        <option value="Vinculación de Autenticador de Microsoft">Vinculación de Autenticador de Microsoft</option>
+                        <option value="Restablecimiento de contraseña de correo">Restablecimiento de contraseña de correo</option>
+                        <option value="Restablecimiento de contraseña de Windows">Restablecimiento de contraseña de Windows</option>
+                        <option value="Desbloqueo de Carbon Black">Desbloqueo de Carbon Black</option>
+                        <option value="Instalación de SAP GUI">Instalación de SAP GUI</option>
+                        <option value="Configuración de Correo en Celular (Normal)">Configuración de Correo en Celular (Normal)</option>
+                        <option value="Configuración de Correo en Celular (Portal Empresa / Intune)">Configuración de Correo en Celular (Portal Empresa / Intune)</option>
+                        <option value="Revisión de errores de Kernel (DESCONTINUADO)">Revisión de errores de Kernel (DESCONTINUADO)</option>
+                        <option value="Soporte General (Otro motivo)">Soporte General (Otro motivo)</option>
+                    </select>
+                </div>
+                
+                <button onclick="submitPreregister()" 
+                    class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-blue-600/20 active:scale-[0.98]">
+                    Confirmar Registro
+                </button>
+                <button onclick="resetForm()" class="w-full mt-2 text-sm text-slate-500 hover:text-slate-300 py-2 transition-colors">
+                    ← Volver
+                </button>
+            </div>
+
+            <!-- Step 3: Success -->
+            <div id="step-3" class="hidden text-center py-6 fade-in">
+                <div class="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4 success-check">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">¡Registro Exitoso!</h3>
+                <p class="text-slate-400 text-sm">Tu ticket está en la cola de <span class="text-yellow-400 font-medium">Pendientes</span>.</p>
+                <p class="text-slate-500 text-xs mt-3">Un técnico de DSI te atenderá en breve.</p>
+            </div>
+        </div>
+
+        <p class="text-center text-slate-600 text-xs mt-6">Portal de Servicio DSI — Sistemas Regional</p>
+    </div>
+
+    <script>
+    const API = '/api';
+    let currentNE = '';
+    let foundUser = null;
+
+    function showStep(n) {
+        document.getElementById('step-1').classList.add('hidden');
+        document.getElementById('step-2').classList.add('hidden');
+        document.getElementById('step-3').classList.add('hidden');
+        document.getElementById(`step-${n}`).classList.remove('hidden');
+    }
+
+    function resetForm() {
+        document.getElementById('input-ne').value = '';
+        currentNE = '';
+        foundUser = null;
+        
+        // Reset check-no-correo
+        const check1 = document.getElementById('check-no-correo');
+        if (check1) {
+            check1.checked = false;
+            toggleNoCorreo(false);
+        }
+        
+        // Reset check-no-correo-missing
+        const check2 = document.getElementById('check-no-correo-missing');
+        if (check2) {
+            check2.checked = false;
+            toggleNoCorreo(true);
+        }
+        
+        showStep(1);
+    }
+
+    function toggleNoCorreo(isMissing) {
+        if (isMissing) {
+            const checkbox = document.getElementById('check-no-correo-missing');
+            const input = document.getElementById('input-correo-missing');
+            if (checkbox.checked) {
+                input.value = 'No cuenta con correo corporativo';
+                input.disabled = true;
+                input.classList.add('opacity-50');
+            } else {
+                input.value = '';
+                input.disabled = false;
+                input.classList.remove('opacity-50');
+            }
+        } else {
+            const checkbox = document.getElementById('check-no-correo');
+            const input = document.getElementById('input-correo');
+            if (checkbox.checked) {
+                input.value = 'No cuenta con correo corporativo';
+                input.disabled = true;
+                input.classList.add('opacity-50');
+            } else {
+                input.value = '';
+                input.disabled = false;
+                input.classList.remove('opacity-50');
+            }
+        }
+    }
+
+    async function searchNE() {
+        const ne = document.getElementById('input-ne').value.trim();
+        if (!ne) return;
+        currentNE = ne;
+
+        try {
+            const res = await fetch(`${API}/users/${ne}`);
+            const data = await res.json();
+
+            if (data && data.nombre_completo) {
+                foundUser = data;
+                document.getElementById('user-welcome').classList.remove('hidden');
+                document.getElementById('welcome-text').innerText = `¡Bienvenido de nuevo, ${data.nombre_completo}!`;
+                document.getElementById('welcome-info').innerText = `Puesto: ${data.area_puesto || 'No registrado'} | Distrito: ${data.delegacion_distrito || 'No registrado'}`;
+                
+                document.getElementById('input-nombre').value = data.nombre_completo || '';
+                document.getElementById('input-telefono').value = data.telefono_celular || '';
+                document.getElementById('input-correo').value = data.correo_electronico || '';
+                document.getElementById('input-area').value = data.area_puesto || '';
+                document.getElementById('input-delegacion').value = data.delegacion_distrito || '';
+                document.getElementById('user-fields').classList.add('hidden');
+
+                // Check for missing contact details
+                let hasMissing = false;
+                const missingContainer = document.getElementById('missing-fields-container');
+                const phoneWrapper = document.getElementById('missing-phone-wrapper');
+                const emailWrapper = document.getElementById('missing-correo-wrapper');
+                
+                phoneWrapper.classList.add('hidden');
+                emailWrapper.classList.add('hidden');
+                missingContainer.classList.add('hidden');
+                
+                if (!data.telefono_celular) {
+                    phoneWrapper.classList.remove('hidden');
+                    document.getElementById('input-telefono-missing').value = '';
+                    hasMissing = true;
+                }
+                if (!data.correo_electronico) {
+                    emailWrapper.classList.remove('hidden');
+                    document.getElementById('input-correo-missing').value = '';
+                    hasMissing = true;
+                }
+                
+                if (hasMissing) {
+                    missingContainer.classList.remove('hidden');
+                }
+            } else {
+                foundUser = null;
+                document.getElementById('user-welcome').classList.add('hidden');
+                document.getElementById('user-fields').classList.remove('hidden');
+                document.getElementById('missing-fields-container').classList.add('hidden');
+                document.getElementById('input-nombre').value = '';
+                document.getElementById('input-telefono').value = '';
+                document.getElementById('input-correo').value = '';
+                document.getElementById('input-area').value = '';
+                document.getElementById('input-delegacion').value = '';
+            }
+
+            // Autocompletado de hardware
+            try {
+                const hwRes = await fetch(`${API}/users/${ne}/equipment`);
+                const hwData = await hwRes.json();
+                if (hwData && hwData.serie) {
+                    document.getElementById('hardware-info').classList.remove('hidden');
+                    document.getElementById('hardware-detail').innerText = `${hwData.marca || ''} ${hwData.modelo || ''} — Serie: ${hwData.serie} ${hwData.activo ? '| Activo: ' + hwData.activo : ''}`;
+                } else {
+                    document.getElementById('hardware-info').classList.add('hidden');
+                }
+            } catch(e) {
+                document.getElementById('hardware-info').classList.add('hidden');
+            }
+
+            document.getElementById('input-motivo').value = '';
+            showStep(2);
+        } catch (e) {
+            console.error(e);
+            showStep(2);
+        }
+    }
+
+    async function submitPreregister() {
+        const motivo = document.getElementById('input-motivo').value;
+        if (!motivo) { alert('Por favor selecciona un motivo de soporte.'); return; }
+
+        let telefono = document.getElementById('input-telefono').value.trim();
+        let correo = document.getElementById('input-correo').value.trim();
+
+        if (foundUser) {
+            if (!foundUser.telefono_celular) {
+                const telMissing = document.getElementById('input-telefono-missing').value.trim();
+                if (!telMissing) { alert('Por favor ingresa tu teléfono celular.'); return; }
+                telefono = telMissing;
+            } else {
+                telefono = foundUser.telefono_celular;
+            }
+            
+            if (!foundUser.correo_electronico) {
+                const corMissing = document.getElementById('input-correo-missing').value.trim();
+                if (!corMissing) { alert('Por favor ingresa tu correo electrónico.'); return; }
+                correo = corMissing;
+            } else {
+                correo = foundUser.correo_electronico;
+            }
+        } else {
+            if (!document.getElementById('input-nombre').value.trim()) { alert('Por favor ingresa tu nombre completo.'); return; }
+            if (!telefono) { alert('Por favor ingresa tu teléfono celular.'); return; }
+            if (!correo) { alert('Por favor ingresa tu correo electrónico.'); return; }
+            if (!document.getElementById('input-area').value.trim()) { alert('Por favor ingresa tu área / puesto.'); return; }
+            if (!document.getElementById('input-delegacion').value.trim()) { alert('Por favor ingresa tu delegación / distrito.'); return; }
+        }
+
+        // Email domain validation
+        let emailVal = correo.trim().toLowerCase();
+        if (emailVal !== 'no cuenta con correo corporativo') {
+            if (!emailVal.endsWith('@totalplay.com.mx')) {
+                alert('El correo electrónico debe ser corporativo (@totalplay.com.mx). Si no tienes uno, marca la casilla correspondiente.');
+                return;
+            }
+        }
+
+        const payload = {
+            id_empleado: currentNE,
+            nombre_completo: document.getElementById('input-nombre').value.trim(),
+            telefono_celular: telefono,
+            correo_electronico: correo,
+            area_puesto: document.getElementById('input-area').value.trim(),
+            delegacion_distrito: document.getElementById('input-delegacion').value.trim(),
+            solicitud_categoria: motivo
+        };
+
+        try {
+            const res = await fetch(`${API}/tickets`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                showStep(3);
+                setTimeout(() => resetForm(), 5000);
+            }
+        } catch (e) { console.error(e); }
+    }
+    </script>
+</body>
+</html>
